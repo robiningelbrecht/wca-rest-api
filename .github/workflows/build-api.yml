@@ -44,6 +44,7 @@ jobs:
           mysql --host="127.0.0.1" --port=3306 --user=root --password=root -e "
             SET GLOBAL innodb_flush_log_at_trx_commit=0;
             SET GLOBAL innodb_buffer_pool_size=6442450944;
+            ALTER INSTANCE DISABLE INNODB REDO_LOG;
           "
 
       - name: Install dependencies
@@ -75,7 +76,9 @@ jobs:
             # Import SQL file into db.
             echo "Importing WCA export to database..."
             # We need to remove the first line from the import file, because it causes MySQL to crash during import
-            tail -n +2 wca-export/WCA_export.sql > wca-export/tmp.sql && mv wca-export/tmp.sql wca-export/WCA_export.sql
+            # Also skip the scrambles table (last in the dump, ~25% of it): nothing in the API uses it.
+            LC_ALL=C awk 'NR==1 {next} /^-- Table structure for table `scrambles`/ {skip=1} skip && /^UNLOCK TABLES;/ {skip=0; next} !skip' \
+              wca-export/WCA_export.sql > wca-export/tmp.sql && mv wca-export/tmp.sql wca-export/WCA_export.sql
             # Import with optimizations for bulk loading
             mysql --host="127.0.0.1" --port=3306 --user=root --password=root wca \
               -e "SET GLOBAL foreign_key_checks=0; SET GLOBAL unique_checks=0;"
