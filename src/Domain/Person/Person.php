@@ -119,14 +119,14 @@ readonly class Person implements Item
                 'bronze' => count(array_filter($this->results, fn (Result $result) => $result->isFinalRound() && 3 == $result->getPosition())),
             ],
             'records' => [
-                'single' => array_count_values(array_map(
+                'single' => array_count_values(array_filter(array_map(
                     fn (Result $result) => $result->getSingleRecord()?->value,
-                    array_filter($this->results, fn (Result $result) => !empty($result->getSingleRecord()))
-                )),
-                'average' => array_count_values(array_map(
+                    $this->results,
+                ))),
+                'average' => array_count_values(array_filter(array_map(
                     fn (Result $result) => $result->getAverageRecord()?->value,
-                    array_filter($this->results, fn (Result $result) => !empty($result->getAverageRecord()))
-                )),
+                    $this->results,
+                ))),
             ],
         ];
     }
