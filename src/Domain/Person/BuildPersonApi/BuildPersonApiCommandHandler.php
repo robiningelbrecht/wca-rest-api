@@ -30,10 +30,12 @@ readonly class BuildPersonApiCommandHandler implements CommandHandler
         $progressBar->setMaxSteps($total);
 
         $pagination = Pagination::default();
+        $lastId = null;
         do {
             $overview = $this->personRepository->findOneBy(
                 pagination: $pagination,
                 total: $total,
+                afterId: $lastId,
             );
 
             if (1 === $pagination->getPageNumber()) {
@@ -50,6 +52,7 @@ readonly class BuildPersonApiCommandHandler implements CommandHandler
             foreach ($overview->getItems() as $item) {
                 $this->apiFileWriter->write('persons/'.$item->getId(), Json::encode($item));
                 $progressBar->advance();
+                $lastId = $item->getId();
             }
 
             $pagination = $pagination->next();
