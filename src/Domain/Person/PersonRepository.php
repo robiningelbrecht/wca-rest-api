@@ -22,8 +22,16 @@ readonly class PersonRepository
     ) {
     }
 
+    public function count(): int
+    {
+        return (int) $this->connection->executeQuery(
+            'SELECT COUNT(*) FROM persons p INNER JOIN countries c ON p.country_id = c.id WHERE sub_id = 1'
+        )->fetchOne();
+    }
+
     public function findOneBy(
         Pagination $pagination,
+        int $total,
     ): Overview {
         $queryBuilder = $this->connection->createQueryBuilder();
 
@@ -40,10 +48,6 @@ readonly class PersonRepository
         if (0 === count($results)) {
             return Overview::empty(Pagination::default());
         }
-
-        $total = $this->connection->executeQuery(
-            'SELECT COUNT(*) FROM persons p INNER JOIN countries c ON p.country_id = c.id WHERE sub_id = 1'
-        )->fetchOne();
 
         $overview = Overview::empty(
             count($results) == $pagination->getPageSize() ? $pagination : $pagination::fromPageNumberAndSize(
