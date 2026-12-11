@@ -10,6 +10,7 @@ use App\Infrastructure\Overview\Pagination;
 use App\Infrastructure\ValueObject\Geography\Coordinates;
 use App\Infrastructure\ValueObject\Time\DateRange;
 use App\Infrastructure\ValueObject\Time\SerializableDateTime;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
 readonly class CompetitionRepository
@@ -122,7 +123,7 @@ readonly class CompetitionRepository
         $rows = $this->connection->executeQuery(
             $query,
             [$personIds],
-            [Connection::PARAM_STR_ARRAY]
+            [ArrayParameterType::STRING]
         )->fetchAllAssociative();
 
         /** @var array<string, string[]> $map */

@@ -17,7 +17,7 @@
     "ext-intl": "*",
     "ext-json": "*",
     "ausi/slug-generator": "^1.1",
-    "doctrine/dbal": "^3.6",
+    "doctrine/dbal": "^4.0",
     "lcobucci/clock": "^2.2",
     "league/flysystem": "^3.15",
     "php-di/php-di": "^7.0",
