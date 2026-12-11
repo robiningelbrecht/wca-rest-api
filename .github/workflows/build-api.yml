@@ -94,7 +94,7 @@ jobs:
               CREATE INDEX event_id_index ON ranks_single (event_id);
               CREATE INDEX person_id_index ON ranks_average (person_id);
               CREATE INDEX event_id_index ON ranks_average (event_id);
-              CREATE INDEX result_id_attempt_index ON result_attempts (result_id, attempt_number);
+              CREATE INDEX result_id_attempt_value_index ON result_attempts (result_id, attempt_number, value);
             "
             
             # Build API, independent builders run in parallel.
