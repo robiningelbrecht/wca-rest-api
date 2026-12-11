@@ -96,8 +96,38 @@ jobs:
               CREATE INDEX result_id_attempt_index ON result_attempts (result_id, attempt_number);
             "
             
-            # Build API.
-            bin/console app:api:build "continent,country,event,competition,championship,person,rank,result,version"
+            # Build API, independent builders run in parallel.
+            NAMES=()
+            PIDS=()
+            start_build() {
+              bin/console app:api:build "$2" > "build-$1.log" 2>&1 &
+              NAMES+=("$1")
+              PIDS+=("$!")
+            }
+            start_build person "person"
+            start_build result "result"
+            start_build other "continent,country,event,competition,championship,rank"
+
+            # set -e doesn't catch failing background jobs, check each exit code.
+            FAILED=0
+            for i in "${!PIDS[@]}"; do
+              if wait "${PIDS[$i]}"; then
+                STATUS=0
+              else
+                STATUS=$?
+                FAILED=1
+              fi
+              echo "::group::Build ${NAMES[$i]} (exit code $STATUS)"
+              cat "build-${NAMES[$i]}.log"
+              echo "::endgroup::"
+            done
+
+            if [ "$FAILED" -ne 0 ]; then
+              echo "::error::One or more API builders failed."
+              exit 1
+            fi
+
+            bin/console app:api:build "version"
           else
              echo "No new version detected, exiting, bye."
           fi
