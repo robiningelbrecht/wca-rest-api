@@ -26,19 +26,16 @@ readonly class BuildPersonApiCommandHandler implements CommandHandler
         $progressBar = $command->getProgressBar();
         $progressBar->start();
 
-        $overview = $this->personRepository->findOneBy(
-            Pagination::default(),
-        );
-
-        $progressBar->setMaxSteps($overview->getTotal());
-
-        $this->apiFileWriter->write('persons', Json::encode($overview));
-
         $pagination = Pagination::default();
         do {
             $overview = $this->personRepository->findOneBy(
                 $pagination,
             );
+
+            if (1 === $pagination->getPageNumber()) {
+                $progressBar->setMaxSteps($overview->getTotal());
+                $this->apiFileWriter->write('persons', Json::encode($overview));
+            }
 
             $this->apiFileWriter->writeWithPagination(
                 'persons',

@@ -50,17 +50,15 @@ readonly class BuildCompetitionApiCommandHandler implements CommandHandler
 
     private function buildAllCompetitions(ProgressBar $progressBar): void
     {
-        $overview = $this->competitionRepository->findOneBy(
-            Pagination::default(),
-        );
-
-        $this->apiFileWriter->write('competitions', Json::encode($overview));
-
         $pagination = Pagination::default();
         do {
             $overview = $this->competitionRepository->findOneBy(
                 $pagination,
             );
+
+            if (1 === $pagination->getPageNumber()) {
+                $this->apiFileWriter->write('competitions', Json::encode($overview));
+            }
 
             $this->apiFileWriter->writeWithPagination(
                 'competitions',
