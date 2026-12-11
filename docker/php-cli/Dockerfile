@@ -1,7 +1,7 @@
-FROM php:8.5-cli
+FROM php:8.6-cli
 
-RUN apt-get update && apt-get install -y zip unzip git curl default-mysql-client libicu-dev
-RUN docker-php-ext-install mysqli pdo pdo_mysql intl
+RUN apt-get update && apt-get install -y zip unzip git curl default-mysql-client libicu-dev libonig-dev
+RUN docker-php-ext-install mysqli pdo pdo_mysql intl mbstring
 
 #RUN pecl install xdebug \
 #    && docker-php-ext-enable xdebug
