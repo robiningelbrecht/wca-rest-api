@@ -4,6 +4,7 @@ namespace App\Domain\Rank;
 
 use App\Infrastructure\Overview\Overview;
 use App\Infrastructure\Overview\Pagination;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
 readonly class RankRepository
@@ -130,7 +131,7 @@ readonly class RankRepository
         $results = $this->connection->executeQuery(
             $query,
             [$personIds, $personIds],
-            [Connection::PARAM_STR_ARRAY, Connection::PARAM_STR_ARRAY]
+            [ArrayParameterType::STRING, ArrayParameterType::STRING]
         )->fetchAllAssociative();
 
         /** @var array<string, Rank[]> $map */

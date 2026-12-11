@@ -5,6 +5,7 @@ namespace App\Domain\Competition\Championship;
 use App\Domain\Competition\CompetitionRepository;
 use App\Infrastructure\Overview\Overview;
 use App\Infrastructure\Overview\Pagination;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
 readonly class ChampionshipRepository
@@ -95,7 +96,7 @@ readonly class ChampionshipRepository
         $rows = $this->connection->executeQuery(
             $query,
             [$personIds],
-            [Connection::PARAM_STR_ARRAY]
+            [ArrayParameterType::STRING]
         )->fetchAllAssociative();
 
         /** @var array<string, string[]> $map */

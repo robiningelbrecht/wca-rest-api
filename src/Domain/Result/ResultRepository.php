@@ -4,6 +4,7 @@ namespace App\Domain\Result;
 
 use App\Infrastructure\Overview\Overview;
 use App\Infrastructure\Overview\Pagination;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
 readonly class ResultRepository
@@ -116,7 +117,7 @@ readonly class ResultRepository
         $results = $this->connection->executeQuery(
             $query,
             [$personIds],
-            [Connection::PARAM_STR_ARRAY]
+            [ArrayParameterType::STRING]
         )->fetchAllAssociative();
 
         $attemptsMap = $this->fetchAttemptsForResults($results);
@@ -156,7 +157,7 @@ readonly class ResultRepository
         $rows = $this->connection->executeQuery(
             $query,
             [$resultIds],
-            [Connection::PARAM_INT_ARRAY]
+            [ArrayParameterType::INTEGER]
         )->fetchAllAssociative();
 
         $attemptsMap = [];
