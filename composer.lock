@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "39b7b4e1e4a7e6536db8e6740ab01032",
+    "content-hash": "ff2eecc4b2996ce8eb580aa3b6b8c4d0",
     "packages": [
         {
             "name": "ausi/slug-generator",
@@ -8748,7 +8748,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.5",
+        "php": "^8.6",
         "ext-intl": "*",
         "ext-json": "*"
     },
