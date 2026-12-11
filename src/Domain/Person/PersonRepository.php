@@ -27,7 +27,7 @@ readonly class PersonRepository
     ): Overview {
         $queryBuilder = $this->connection->createQueryBuilder();
 
-        $queryBuilder->select('SQL_CALC_FOUND_ROWS p.*, c.iso2')
+        $queryBuilder->select('p.*, c.iso2')
             ->from('persons', 'p')
             ->innerJoin('p', 'countries', 'c', 'p.country_id = c.id')
             ->setFirstResult($pagination->getOffset())
@@ -36,11 +36,14 @@ readonly class PersonRepository
             ->addOrderBy('wca_id', 'ASC');
 
         $results = $queryBuilder->executeQuery()->fetchAllAssociative();
-        $total = $this->connection->executeQuery('SELECT FOUND_ROWS() as total;')->fetchOne();
 
         if (0 === count($results)) {
             return Overview::empty(Pagination::default());
         }
+
+        $total = $this->connection->executeQuery(
+            'SELECT COUNT(*) FROM persons p INNER JOIN countries c ON p.country_id = c.id WHERE sub_id = 1'
+        )->fetchOne();
 
         $overview = Overview::empty(
             count($results) == $pagination->getPageSize() ? $pagination : $pagination::fromPageNumberAndSize(
