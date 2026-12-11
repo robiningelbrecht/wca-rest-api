@@ -43,7 +43,7 @@ jobs:
         run: |
           mysql --host="127.0.0.1" --port=3306 --user=root --password=root -e "
             SET GLOBAL innodb_flush_log_at_trx_commit=0;
-            SET GLOBAL innodb_buffer_pool_size=536870912;
+            SET GLOBAL innodb_buffer_pool_size=6442450944;
           "
 
       - name: Install dependencies

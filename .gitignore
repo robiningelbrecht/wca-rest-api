@@ -7,3 +7,4 @@ var
 .phpunit.result.cache
 wca-export
 api/
+poc
