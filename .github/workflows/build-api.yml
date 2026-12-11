@@ -43,13 +43,15 @@ jobs:
         run: |
           mysql --host="127.0.0.1" --port=3306 --user=root --password=root -e "
             SET GLOBAL innodb_flush_log_at_trx_commit=0;
-            SET GLOBAL innodb_buffer_pool_size=536870912;
+            SET GLOBAL innodb_buffer_pool_size=6442450944;
+            ALTER INSTANCE DISABLE INNODB REDO_LOG;
           "
 
       - name: Install dependencies
         run: composer install --prefer-dist
 
       - name: Build the new api
+        id: build
         run: |
           set -e
           
@@ -74,7 +76,9 @@ jobs:
             # Import SQL file into db.
             echo "Importing WCA export to database..."
             # We need to remove the first line from the import file, because it causes MySQL to crash during import
-            tail -n +2 wca-export/WCA_export.sql > wca-export/tmp.sql && mv wca-export/tmp.sql wca-export/WCA_export.sql
+            # Also skip the scrambles table (last in the dump, ~25% of it): nothing in the API uses it.
+            LC_ALL=C awk 'NR==1 {next} /^-- Table structure for table `scrambles`/ {skip=1} skip && /^UNLOCK TABLES;/ {skip=0; next} !skip' \
+              wca-export/WCA_export.sql > wca-export/tmp.sql && mv wca-export/tmp.sql wca-export/WCA_export.sql
             # Import with optimizations for bulk loading
             mysql --host="127.0.0.1" --port=3306 --user=root --password=root wca \
               -e "SET GLOBAL foreign_key_checks=0; SET GLOBAL unique_checks=0;"
@@ -93,21 +97,62 @@ jobs:
               CREATE INDEX event_id_index ON ranks_single (event_id);
               CREATE INDEX person_id_index ON ranks_average (person_id);
               CREATE INDEX event_id_index ON ranks_average (event_id);
-              CREATE INDEX result_id_attempt_index ON result_attempts (result_id, attempt_number);
+              CREATE INDEX result_id_attempt_value_index ON result_attempts (result_id, attempt_number, value);
             "
             
-            # Build API.
-            bin/console app:api:build "continent,country,event,competition,championship,person,rank,result,version"
+            # Build API, independent builders run in parallel.
+            NAMES=()
+            PIDS=()
+            start_build() {
+              bin/console app:api:build "$2" > "build-$1.log" 2>&1 &
+              NAMES+=("$1")
+              PIDS+=("$!")
+            }
+            start_build person "person"
+            start_build result "result"
+            start_build other "continent,country,event,competition,championship,rank"
+
+            # set -e doesn't catch failing background jobs, check each exit code.
+            FAILED=0
+            for i in "${!PIDS[@]}"; do
+              if wait "${PIDS[$i]}"; then
+                STATUS=0
+              else
+                STATUS=$?
+                FAILED=1
+              fi
+              echo "::group::Build ${NAMES[$i]} (exit code $STATUS)"
+              cat "build-${NAMES[$i]}.log"
+              echo "::endgroup::"
+            done
+
+            if [ "$FAILED" -ne 0 ]; then
+              echo "::error::One or more API builders failed."
+              exit 1
+            fi
+
+            bin/console app:api:build "version"
+            echo "built=true" >> "$GITHUB_OUTPUT"
           else
              echo "No new version detected, exiting, bye."
           fi
-      - name: Deploy API to gh-pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./api
-          publish_branch: v1
-          force_orphan: true
+      - name: Deploy API to v1
+        if: steps.build.outputs.built == 'true'
+        run: |
+          set -e
+          export GIT_DIR="$RUNNER_TEMP/v1.git"
+          export GIT_WORK_TREE="$GITHUB_WORKSPACE/api"
+          git init -q
+          git config user.name 'robiningelbrecht'
+          git config user.email 'robiningelbrecht@users.noreply.github.com'
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          # Objects of yesterday's deploy, so only changed files get uploaded. Fails on the first deploy ever.
+          git fetch --depth=1 --no-tags -q origin v1 || true
+          touch "$GIT_WORK_TREE/.nojekyll"
+          git add -A
+          # No parent: v1 stays a single orphan commit, like force_orphan.
+          COMMIT=$(git commit-tree "$(git write-tree)" -m "deploy: $GITHUB_SHA")
+          git push --force -q origin "$COMMIT:refs/heads/v1"
 
       - name: Commit version date to master
         run: |

@@ -23,6 +23,8 @@ readonly class Slug implements \Stringable, \JsonSerializable
 
     public static function fromString(string $string): self
     {
-        return new self((new SlugGenerator())->generate($string));
+        static $generator = new SlugGenerator();
+
+        return new self($generator->generate($string));
     }
 }
