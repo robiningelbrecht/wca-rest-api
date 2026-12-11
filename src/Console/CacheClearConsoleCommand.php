@@ -19,7 +19,7 @@ class CacheClearConsoleCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $cacheDirs = [$this->settings->get('doctrine.cache_dir'), $this->settings->get('slim.cache_dir')];
+        $cacheDirs = [$this->settings->get('slim.cache_dir')];
         foreach ($cacheDirs as $cacheDir) {
             if (!file_exists($cacheDir)) {
                 continue;
