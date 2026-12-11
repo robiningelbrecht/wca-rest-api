@@ -21,7 +21,7 @@ class BuildCountryApiCommandHandlerTest extends DatabaseTestCase
     public function testHandle(): void
     {
         $this->buildCountryApiCommandHandler->handle(new BuildCountryApi(
-            new Progress($this->createMock(OutputInterface::class))
+            new Progress($this->createStub(OutputInterface::class))
         ));
         $this->assertMatchesJsonSnapshot($this->apiFileWriter->getWrites());
     }

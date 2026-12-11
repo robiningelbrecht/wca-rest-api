@@ -21,7 +21,7 @@ class BuildPersonApiCommandHandlerTest extends DatabaseTestCase
     public function testHandle(): void
     {
         $this->buildPersonApiCommandHandler->handle(new BuildPersonApi(
-            new Progress($this->createMock(OutputInterface::class))
+            new Progress($this->createStub(OutputInterface::class))
         ));
         $this->assertMatchesJsonSnapshot($this->apiFileWriter->getWrites());
     }
