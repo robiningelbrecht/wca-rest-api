@@ -20,7 +20,7 @@ class ConventionBasedEventListenerTest extends TestCase
     public function testNotifyThatForEventNotListeningTo(): void
     {
         $eventListener = new TestEventListener();
-        $eventListener->notifyThat($this->createMock(DomainEvent::class));
+        $eventListener->notifyThat($this->createStub(DomainEvent::class));
 
         $this->addToAssertionCount(1);
     }
@@ -30,7 +30,7 @@ class ConventionBasedEventListenerTest extends TestCase
         $eventListener = new TestEventListener();
 
         $this->assertTrue($eventListener->isListeningToEvent(new TestEvent(1)));
-        $this->assertFalse($eventListener->isListeningToEvent($this->createMock(DomainEvent::class)));
+        $this->assertFalse($eventListener->isListeningToEvent($this->createStub(DomainEvent::class)));
     }
 
     public function testItShouldThrowOnMissingAttribute(): void

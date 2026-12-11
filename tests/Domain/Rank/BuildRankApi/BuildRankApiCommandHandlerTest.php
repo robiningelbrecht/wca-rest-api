@@ -21,7 +21,7 @@ class BuildRankApiCommandHandlerTest extends DatabaseTestCase
     public function testHandle(): void
     {
         $this->buildRankApiCommandHandler->handle(new BuildRankApi(
-            new Progress($this->createMock(OutputInterface::class))
+            new Progress($this->createStub(OutputInterface::class))
         ));
         $this->assertMatchesJsonSnapshot($this->apiFileWriter->getWrites());
     }

@@ -21,7 +21,7 @@ class BuildResultApiCommandHandlerTest extends DatabaseTestCase
     public function testHandle(): void
     {
         $this->buildResultApiCommandHandler->handle(new BuildResultApi(
-            new Progress($this->createMock(OutputInterface::class))
+            new Progress($this->createStub(OutputInterface::class))
         ));
         $this->assertMatchesJsonSnapshot($this->apiFileWriter->getWrites());
     }

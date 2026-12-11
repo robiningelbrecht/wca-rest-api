@@ -7,14 +7,16 @@ use App\Infrastructure\DependencyInjection\CompilerPass;
 use App\Infrastructure\DependencyInjection\ContainerBuilder;
 use DI\CompiledContainer;
 use DI\Container;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 class ContainerBuilderTest extends TestCase
 {
     private ContainerBuilder $containerBuilder;
     private MockObject $DIContainerBuilder;
-    private MockObject $classAttributeResolver;
+    private Stub $classAttributeResolver;
 
     public function testBuild(): void
     {
@@ -30,7 +32,7 @@ class ContainerBuilderTest extends TestCase
                     2 => $this->assertEquals($key, []),
                 };
             })
-            ->willReturn($this->createMock(\DI\ContainerBuilder::class));
+            ->willReturn($this->createStub(\DI\ContainerBuilder::class));
 
         $this->DIContainerBuilder
             ->expects($this->once())
@@ -54,7 +56,7 @@ class ContainerBuilderTest extends TestCase
         $this->DIContainerBuilder
             ->expects($this->once())
             ->method('build')
-            ->willReturn($this->createMock(Container::class));
+            ->willReturn($this->createStub(Container::class));
 
         $this->containerBuilder
             ->enableCompilation('dir')
@@ -86,7 +88,7 @@ class ContainerBuilderTest extends TestCase
         $this->DIContainerBuilder
             ->expects($this->once())
             ->method('build')
-            ->willReturn($this->createMock(Container::class));
+            ->willReturn($this->createStub(Container::class));
 
         $this->containerBuilder
             ->addDefinitions('definition')
@@ -94,6 +96,7 @@ class ContainerBuilderTest extends TestCase
             ->build();
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testItShouldThrowOnDuplicateCompilerPasses(): void
     {
         $this->expectException(\RuntimeException::class);
@@ -116,7 +119,7 @@ class ContainerBuilderTest extends TestCase
         parent::setUp();
 
         $this->DIContainerBuilder = $this->createMock(\DI\ContainerBuilder::class);
-        $this->classAttributeResolver = $this->createMock(ClassAttributeResolver::class);
+        $this->classAttributeResolver = $this->createStub(ClassAttributeResolver::class);
 
         $this->containerBuilder = new ContainerBuilder(
             $this->DIContainerBuilder,

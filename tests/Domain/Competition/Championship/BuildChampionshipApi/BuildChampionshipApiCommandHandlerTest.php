@@ -22,7 +22,7 @@ class BuildChampionshipApiCommandHandlerTest extends DatabaseTestCase
     public function testHandle(): void
     {
         $this->buildChampionshipApiCommandHandler->handle(new BuildChampionshipApi(
-            new Progress($this->createMock(OutputInterface::class))
+            new Progress($this->createStub(OutputInterface::class))
         ));
         foreach ($this->apiFileWriter->getWrites() as $name => $write) {
             $this->snapshotName = $name;
