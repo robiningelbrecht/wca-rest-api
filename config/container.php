@@ -39,7 +39,7 @@ return [
     Application::class => function (ConsoleCommandContainer $consoleCommandContainer) {
         $application = new Application();
         foreach ($consoleCommandContainer->getCommands() as $command) {
-            $application->add($command);
+            $application->addCommand($command);
         }
 
         return $application;
