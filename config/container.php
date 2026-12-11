@@ -7,9 +7,6 @@ use App\Infrastructure\Environment\Environment;
 use App\Infrastructure\Environment\Settings;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
-use Doctrine\ORM\EntityManager;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\ORMSetup;
 use Dotenv\Dotenv;
 use Lcobucci\Clock\Clock;
 use Lcobucci\Clock\SystemClock;
@@ -38,16 +35,6 @@ return [
     Connection::class => function (Settings $settings): Connection {
         return DriverManager::getConnection($settings->get('doctrine.connection'));
     },
-    // Doctrine EntityManager.
-    EntityManager::class => function (Settings $settings): EntityManager {
-        $config = ORMSetup::createAttributeMetadataConfiguration(
-            $settings->get('doctrine.metadata_dirs'),
-            $settings->get('doctrine.dev_mode'),
-        );
-
-        return EntityManager::create($settings->get('doctrine.connection'), $config);
-    },
-    EntityManagerInterface::class => DI\get(EntityManager::class),
     // Console command application.
     Application::class => function (ConsoleCommandContainer $consoleCommandContainer) {
         $application = new Application();
