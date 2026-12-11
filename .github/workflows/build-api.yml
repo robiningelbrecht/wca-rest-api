@@ -50,6 +50,7 @@ jobs:
         run: composer install --prefer-dist
 
       - name: Build the new api
+        id: build
         run: |
           set -e
           
@@ -128,16 +129,27 @@ jobs:
             fi
 
             bin/console app:api:build "version"
+            echo "built=true" >> "$GITHUB_OUTPUT"
           else
              echo "No new version detected, exiting, bye."
           fi
-      - name: Deploy API to gh-pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./api
-          publish_branch: v1
-          force_orphan: true
+      - name: Deploy API to v1
+        if: steps.build.outputs.built == 'true'
+        run: |
+          set -e
+          export GIT_DIR="$RUNNER_TEMP/v1.git"
+          export GIT_WORK_TREE="$GITHUB_WORKSPACE/api"
+          git init -q
+          git config user.name 'robiningelbrecht'
+          git config user.email 'robiningelbrecht@users.noreply.github.com'
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          # Objects of yesterday's deploy, so only changed files get uploaded. Fails on the first deploy ever.
+          git fetch --depth=1 --no-tags -q origin v1 || true
+          touch "$GIT_WORK_TREE/.nojekyll"
+          git add -A
+          # No parent: v1 stays a single orphan commit, like force_orphan.
+          COMMIT=$(git commit-tree "$(git write-tree)" -m "deploy: $GITHUB_SHA")
+          git push --force -q origin "$COMMIT:refs/heads/v1"
 
       - name: Commit version date to master
         run: |
